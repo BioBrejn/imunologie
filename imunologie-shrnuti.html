@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imunologie: interaktivní shrnutí</title>
+<style>
+:root{--bg:#f6f9fb;--card:#fff;--ink:#1c2b39;--mut:#5b6b7a;--blue:#1d5fa8;--blue2:#e8f1fa;--green:#2f9e6a;--green2:#e6f6ee;--pink:#e0457b;--pink2:#fde9f0;--line:#d9e3ec}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{color:var(--blue);line-height:1.25;margin:0 0 .5em}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#fff;border-bottom:3px solid var(--green);position:sticky;top:0;z-index:5}
+.top-in{max-width:820px;margin:0 auto;padding:10px 14px 0}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand h1{font-size:1.15rem;margin:0}
+.brand small{color:var(--mut);font-weight:400;display:block;font-size:.78rem}
+.pill{background:var(--pink2);color:var(--pink);border-radius:99px;padding:4px 12px;font-weight:700;white-space:nowrap;font-size:.95rem}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:thin}
+.tab{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 13px;cursor:pointer;white-space:nowrap;font-size:.92rem}
+.tab[aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+main{max-width:820px;margin:0 auto;padding:18px 14px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.lead{color:var(--mut);margin-top:-.2em}
+.btn{border:0;border-radius:12px;padding:10px 18px;background:var(--green);color:#fff;font-weight:600;cursor:pointer}
+.btn.alt{background:var(--blue)}
+button.pill{border:0;cursor:pointer;font:inherit;font-weight:700}
+.mlist{display:grid;gap:10px;margin-top:10px}
+.mi{border:1px solid var(--line);border-left:5px solid var(--pink);border-radius:12px;background:#fff;padding:10px 12px;font-size:.93rem;text-align:left}
+.mi.fx{border-left-color:var(--green)}
+.mi small{display:block;color:var(--mut);margin-bottom:2px}
+.mi .ms{background:var(--blue2);border-radius:8px;padding:6px 8px;margin-bottom:6px}
+.mi .mq{font-weight:700;margin-bottom:4px}
+.mi .mm{color:var(--pink)}
+.mi .mg{color:#1f7a50;font-weight:600}
+.mi .me{margin-top:6px}
+.mi .mf{margin-top:4px;color:#1f7a50;font-weight:600}
+.mi .gl{margin:4px 0 0 18px;padding:0;font-weight:400}
+.mdet{margin-top:14px;text-align:left}
+.mdet>summary{cursor:pointer;color:var(--blue);font-weight:700}
+.cnt{float:right;font-size:.8rem;font-weight:600;color:var(--mut);margin-left:8px}
+.cnt.bad{color:var(--pink)}
+.cnt.good{color:#1f7a50}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.kw span{background:var(--blue2);color:var(--blue);border-radius:99px;padding:3px 10px;font-size:.82rem}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#copy-t{width:100%;min-height:120px;margin-top:10px;font:inherit;font-size:.85rem}
+.btn.ghost{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+.btn:focus-visible,.tab:focus-visible,.opt:focus-visible,.fc:focus-visible{outline:3px solid #f5b400;outline-offset:2px}
+</style>
+
+<header class="top">
+ <div class="top-in">
+  <div class="brand">
+   <h1>Imunologie – poslední hodina<small>Interaktivní shrnutí semináře · BioBrejn</small></h1>
+   <button class="pill" type="button" title="Body napoprvé / zodpovězeno. Klikni pro přehled chyb." id="score">0 / 0</button>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Části hodiny">
+   <button class="tab" role="tab" data-t="plan">Plán</button>
+   <button class="tab" role="tab" data-t="stafeta">1 · Štafeta</button>
+   <button class="tab" role="tab" data-t="simulator">2 · Simulátor</button>
+   <button class="tab" role="tab" data-t="detektiv">3 · Detektiv</button>
+   <button class="tab" role="tab" data-t="myty">4 · Mýty</button>
+   <button class="tab" role="tab" data-t="trendy">5 · Trendy</button>
+   <button class="tab" role="tab" data-t="bonus">+ Bonus</button>
+   <button class="tab" role="tab" data-t="zaver">Závěr a chyby</button>
+  </nav>
+ </div>
+</header>
+
+<main>
+
+<!-- PLÁN -->
+<section class="panel" id="p-plan">
+<style>
+.plan{list-style:none;margin:0;padding:0}
+.plan li{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.plan li:first-child{border-top:0}
+.plan .min{flex:0 0 74px;text-align:center;background:var(--blue2);color:var(--blue);border-radius:10px;padding:6px 0;font-weight:700;font-size:.9rem}
+.plan b{display:block}
+.plan span.d{color:var(--mut);font-size:.92rem}
+.plan .go{margin-left:auto}
+.hero{background:linear-gradient(135deg,var(--green2),var(--pink2));border:0}
+.hero h2{font-size:1.5rem}
+</style>
+<div class="card hero">
+ <h2>Vítej na poslední hodině 🎉</h2>
+ <p>Za 60 minut proběhneš celý semestr: od prvního kontaktu s bakterií až po nejnovější terapie. Žádné slajdy – budeš odpovídat, tipovat a řešit případy. Body se sbírají po celou dobu.</p>
+</div>
+<div class="card">
+ <h2>Plán hodiny</h2>
+ <ol class="plan">
+  <li><span class="min">0–3</span><div><b>Úvod</b><span class="d">Tato stránka, pravidla hry.</span></div></li>
+  <li><span class="min">3–18</span><div><b>1 · Imunitní štafeta</b><span class="d">Od třísky v prstu po paměť. Základní verze má 7 stanic, rozšířená 12 (zhruba o 8 minut víc).</span></div><button class="btn go" data-go="stafeta">Start</button></li>
+  <li><span class="min">18–28</span><div><b>2 · Simulátor protilátek</b><span class="d">Proč se očkuje opakovaně? Hraj si s dávkou a odstupem.</span></div><button class="btn go" data-go="simulator">Start</button></li>
+  <li><span class="min">28–43</span><div><b>3 · Imunologický detektiv</b><span class="d">6 pacientů, 6 diagnóz. Ve dvojicích nebo týmech.</span></div><button class="btn go" data-go="detektiv">Start</button></li>
+  <li><span class="min">43–51</span><div><b>4 · Fakt, nebo mýtus?</b><span class="d">8 tvrzení, která slyšíš kolem sebe.</span></div><button class="btn go" data-go="myty">Start</button></li>
+  <li><span class="min">51–57</span><div><b>5 · Trendy ve výzkumu</b><span class="d">Otáčecí kartičky: CAR-T, mRNA, trained immunity…</span></div><button class="btn go" data-go="trendy">Start</button></li>
+  <li><span class="min">57–60</span><div><b>Závěr</b><span class="d">Tvoje chyby k opakování, souhrn každé kapitoly a rozloučení.</span></div><button class="btn go" data-go="zaver">Start</button></li>
+  <li><span class="min">+15–25</span><div><b>Bonus: rezerva</b><span class="d">Spoj cytokiny, seřaď dráhu lymfocytu, třídička hypersenzitivit a laboratoř.</span></div><button class="btn go" data-go="bonus">Start</button></li>
+ </ol>
+</div>
+<div class="card">
+ <h3>Pro učitele</h3>
+ <p>Stránku lze promítat (hlasování zvednutím ruky) i nechat studenty projít na mobilech. Body se počítají jen v prohlížeči daného zařízení a nikam se neukládají. Po každé odpovědi se zobrazí vysvětlení, takže se dá zastavit a diskutovat. Pokud se čas krátí, zvol základní štafetu nebo škrtni simulátor. Pokud čas zbývá, otevři rozšířenou štafetu a záložku Bonus. Výsledky a chyby se ukládají v prohlížeči daného zařízení (studenti se k nim mohou vrátit přes stejný odkaz). Na sdíleném počítači je smaž tlačítkem v Závěru.</p>
+</div>
+</section>
+
+<!-- ŠTAFETA -->
+<section class="panel" id="p-stafeta" hidden>
+<style>
+.track{display:flex;align-items:center;margin:0 0 14px}
+.st{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#eef2f6;font-size:1.15rem;flex:0 0 auto;border:2px solid transparent}
+.st.done{background:var(--green2);border-color:var(--green)}
+.st.now{background:var(--pink2);border-color:var(--pink);transform:scale(1.12)}
+.ln{height:3px;flex:1;background:var(--line);min-width:4px}
+.track.dense{flex-wrap:wrap;gap:6px}
+.col{min-width:0}
+.qcount{color:var(--mut);font-size:.85rem;text-transform:uppercase;letter-spacing:.05em}
+.story{background:var(--blue2);border-radius:12px;padding:10px 14px;margin:8px 0 12px}
+.q{font-size:1.2rem;color:var(--ink);margin:.2em 0 .8em}
+.opts{display:grid;gap:9px}
+.opt{text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:11px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--green);background:var(--green2)}
+.opt.bad{border-color:var(--pink);background:var(--pink2)}
+.opts.two{grid-template-columns:1fr 1fr}
+.opts.two .opt{text-align:center;font-weight:700;font-size:1.1rem}
+.fb{margin-top:14px;border-radius:12px;padding:12px 14px;background:#f2f6fa;border-left:5px solid var(--blue)}
+.fb.ok{border-left-color:var(--green);background:var(--green2)}
+.fb.bad{border-left-color:var(--pink);background:var(--pink2)}
+.fb .v{font-weight:800;display:block;margin-bottom:3px}
+.fb .nx{margin-top:12px}
+.endbox{text-align:center;padding:10px 0}
+.endbox .big{font-size:2.4rem}
+</style>
+<div class="card">
+ <h2>1 · Imunitní štafeta</h2>
+ <p class="lead">Ty jsi imunitní systém. Do prstu se zapíchla tříska s bakteriemi <i>Staphylococcus aureus</i>. V každé stanici předáš štafetu správné buňce nebo mechanismu.</p>
+ <div id="q-stafeta"></div>
+</div>
+</section>
+
+<!-- SIMULÁTOR -->
+<section class="panel" id="p-simulator" hidden>
+<style>
+.chart{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:12px}
+.chart .g{stroke:#e5ecf2;stroke-width:1}
+.chart .tx{font-size:11px;fill:#5b6b7a}
+.chart .ax{font-size:12px;fill:#1c2b39}
+.chart .bs{stroke:#1d5fa8;stroke-dasharray:5 4;stroke-width:1.6}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.92rem;margin:8px 0}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.ctrl{display:grid;gap:14px;margin-top:12px}
+.ctrl label{display:flex;justify-content:space-between;font-weight:600}
+.ctrl input[type=range]{width:100%;accent-color:var(--green)}
+.sw{display:flex;gap:8px;align-items:center;font-weight:600}
+.sw input{width:20px;height:20px;accent-color:var(--pink)}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.read div{background:var(--blue2);border-radius:12px;padding:10px;text-align:center}
+.read b{display:block;font-size:1.35rem;color:var(--blue)}
+.read span{font-size:.8rem;color:var(--mut)}
+.note{margin-top:12px;border-left:5px solid var(--green);background:var(--green2);border-radius:10px;padding:10px 14px}
+.note.warn{border-color:var(--pink);background:var(--pink2)}
+.tiny{font-size:.8rem;color:var(--mut)}
+@media (max-width:520px){.read{grid-template-columns:1fr}}
+</style>
+<div class="card">
+ <h2>2 · Simulátor protilátek: proč dvě dávky?</h2>
+ <p class="lead">Nejdřív tipuj, potom si to ověř v grafu.</p>
+ <div id="q-sim"></div>
+</div>
+<div class="card">
+ <svg id="chart" class="chart" viewBox="0 0 640 320" role="img" aria-label="Graf hladiny protilátek IgM a IgG v čase po první dávce a po boosteru"></svg>
+ <div class="legend"><span><i style="background:#e0457b"></i>IgM</span><span><i style="background:#2f9e6a"></i>IgG</span><span><i style="background:#1d5fa8"></i>podání boosteru</span></div>
+ <div class="ctrl">
+  <div><label for="s-dose"><span>Dávka antigenu</span><span id="v-dose"></span></label><input id="s-dose" type="range" min="1" max="5" step="0.5" value="3"></div>
+  <div><label for="s-b"><span>Odstup boosteru</span><span id="v-b"></span></label><input id="s-b" type="range" min="7" max="180" step="1" value="28"></div>
+  <label class="sw"><input id="s-adj" type="checkbox"> Vakcína s adjuvans (např. hydroxid hlinitý, AS01)</label>
+ </div>
+ <div class="read">
+  <div><b id="r1">–</b><span>vrchol IgG po 1. dávce</span></div>
+  <div><b id="r2">–</b><span>vrchol IgG po boosteru</span></div>
+  <div><b id="r3">–</b><span>násobek</span></div>
+ </div>
+ <div class="note" id="simnote"></div>
+ <p class="tiny">Ilustrativní model: zjednodušené křivky v relativních jednotkách (logaritmická osa), nejde o naměřená data. Tvar odpovídá učebnicovému schématu primární a sekundární protilátkové odpovědi (např. Murphy &amp; Weaver, Janeway's Immunobiology). Úroveň „paměti" v závislosti na odstupu boosteru je zjednodušena.</p>
+</div>
+<div class="card">
+ <h3>Co se v grafu děje</h3>
+ <p><b>První dávka:</b> naivní B lymfocyty se po dnech aktivují, nejdřív vzniká IgM, pak po přepnutí třídy v zárodečných centrech IgG s rostoucí afinitou. <b>Booster:</b> paměťové B lymfocyty a Tfh lymfocyty reagují za 2–3 dny a hladina IgG je řádově vyšší. Když je booster příliš brzy, paměť se ještě nestihla vytvořit.</p>
+</div>
+</section>
+
+<!-- DETEKTIV -->
+<section class="panel" id="p-detektiv" hidden>
+<div class="card">
+ <h2>3 · Imunologický detektiv</h2>
+ <p class="lead">Šest pacientů. Přečti si příběh a nálezy, poraď se ve dvojici a teprve potom klikni.</p>
+ <div id="q-det"></div>
+</div>
+</section>
+
+<!-- MÝTY -->
+<section class="panel" id="p-myty" hidden>
+<div class="card">
+ <h2>4 · Fakt, nebo mýtus?</h2>
+ <p class="lead">Osm tvrzení, která slyšíš od rodiny, na sociálních sítích i v reklamě. Rozhodni rychle.</p>
+ <div id="q-myty"></div>
+</div>
+</section>
+
+<!-- TRENDY -->
+<section class="panel" id="p-trendy" hidden>
+<style>
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.fc{perspective:900px;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.fin{display:grid;transition:transform .55s;transform-style:preserve-3d}
+.fc.flip .fin{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;padding:16px;border:1px solid var(--line)}
+.face.f{background:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:200px}
+.face.f .em{font-size:2.6rem}
+.face.f b{color:var(--blue);font-size:1.1rem;margin-top:6px}
+.face.f small{color:var(--mut);margin-top:6px}
+.face.b{background:var(--green2);transform:rotateY(180deg);font-size:.92rem;line-height:1.5}
+.face.b .ref{display:block;margin-top:8px;color:var(--mut);font-size:.8rem}
+</style>
+<div class="card">
+ <h2>5 · Trendy ve výzkumu</h2>
+ <p class="lead">Klikni na kartičku a otoč ji. Pět směrů, které teď mění imunologii, plus jedna česká stopa.</p>
+ <div class="fgrid" id="flips"></div>
+ <p class="tiny" style="margin-top:12px">Údaje o klinických studiích 2026 vycházejí z oznámení výrobců a z konferenčních sdělení (ACR Convergence 2026), nikoli z dokončených recenzovaných publikací.</p>
+</div>
+</section>
+
+<!-- BONUS -->
+<section class="panel" id="p-bonus" hidden>
+<style>
+.bon>summary{cursor:pointer;font-weight:700;color:var(--blue);font-size:1.1rem;list-style:none}
+.bon>summary::-webkit-details-marker{display:none}
+.bon>summary::before{content:'▸ ';color:var(--green)}
+.bon[open]>summary::before{content:'▾ '}
+.bon .in{margin-top:14px}
+.mt{display:grid;grid-template-columns:1fr 1.5fr;gap:10px}
+.mt .col{display:grid;gap:8px;align-content:start}
+.mt button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 10px;text-align:left;cursor:pointer;font-size:.9rem}
+.mt button.tm{font-weight:700;color:var(--blue)}
+.mt button.sel{border-color:var(--blue);background:var(--blue2)}
+.mt button.ok{border-color:var(--green);background:var(--green2);cursor:default}
+.mt button.bad{border-color:var(--pink);background:var(--pink2)}
+.ord{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}
+.ord li{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}
+.ord li.ok{border-color:var(--green);background:var(--green2)}
+.ord li.bad{border-color:var(--pink);background:var(--pink2)}
+.ord .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--blue2);color:var(--blue);font-weight:700;display:grid;place-items:center;font-size:.85rem}
+.ord .tx{flex:1;font-size:.93rem}
+.ord .mv{display:flex;flex-direction:column;gap:3px}
+.ord .mv button{border:1px solid var(--line);background:#fff;border-radius:6px;width:32px;height:24px;line-height:1;cursor:pointer;font-size:.7rem}
+.fb[id=mt-f]{margin-top:12px}
+</style>
+<div class="card">
+ <h2>+ Bonus: rezerva na zbytek hodiny</h2>
+ <p class="lead">Čtyři samostatné úlohy na 15–25 minut. Otevři jakoukoli, pořadí je libovolné. Body se počítají stejně jako jinde.</p>
+</div>
+<details class="card bon" open><summary>A · Spoj cytokin s funkcí</summary><div class="in"><div id="g-match"></div></div></details>
+<details class="card bon"><summary>B · Seřaď dráhu lymfocytu</summary><div class="in"><div id="g-ordB"></div><div id="g-ordT" style="margin-top:22px"></div></div></details>
+<details class="card bon"><summary>C · Třídička hypersenzitivit (typy I–IV)</summary><div class="in"><div id="q-hyp"></div></div></details>
+<details class="card bon"><summary>D · Laboratoř: co z pokusu plyne?</summary><div class="in"><div id="q-lab"></div></div></details>
+</section>
+
+<!-- ZÁVĚR -->
+<section class="panel" id="p-zaver" hidden>
+<style>
+.badge{text-align:center;padding:10px 0}
+.badge .em{font-size:3rem}
+.badge h2{margin:.2em 0}
+.sum{background:var(--green2);border:2px solid var(--green);border-radius:16px;padding:16px 18px}
+.sum h3{margin-top:0}
+</style>
+<div class="card badge">
+ <div class="em" id="b-em">🎓</div>
+ <h2 id="b-t">Tvůj výsledek</h2>
+ <p id="b-s"></p>
+</div>
+<div class="card">
+ <h2>Souhrn po kapitolách a moje chyby</h2>
+ <p class="lead">U každé kapitoly najdeš shrnutí, klíčové pojmy a otázky, které ti napoprvé nevyšly, i s vysvětlením.</p>
+ <div id="chapters"></div>
+ <div class="btnrow"><button class="btn alt" id="copy-m" type="button">Zkopírovat moje chyby</button><button class="btn ghost" id="reset" type="button">Smazat moje výsledky</button></div>
+ <p class="tiny" id="copy-s">Výsledky a chyby se ukládají jen v tomto prohlížeči na tomto zařízení.</p>
+ <textarea id="copy-t" hidden readonly aria-label="Moje chyby"></textarea>
+</div>
+<div class="sum">
+ <h3>Shrnutí</h3>
+ <p>Imunitní systém funguje jako dvouvrstvá obrana, která se učí. Vrozená imunita (bariéry, fagocyty, komplement, zánět) reaguje během minut a kupuje čas, adaptivní imunita (T a B lymfocyty) potřebuje dny, ale je specifická a vytváří paměť. Aby obrana nenapadala vlastní tělo ani neškodné látky, rozhoduje o všem regulace: centrální a periferní tolerance, regulační T lymfocyty a brzdové receptory typu PD-1. Selhání se projeví jako imunodeficience, autoimunita, alergie nebo nádorový růst. Moderní imunoterapie (checkpoint inhibitory, CAR-T lymfocyty, mRNA vakcíny) nevymýšlejí nic nového, jen cíleně využívají mechanismy, které jsme za celý semestr rozebrali.</p>
+</div>
+<div class="card" style="margin-top:16px">
+ <h3>Na rozloučenou</h3>
+ <p>Až příště uslyšíš, že si máš „posílit imunitu", už víš, že se ptáš: <i>kterou část a proti čemu?</i> Díky za celý seminář. 💚</p>
+ <button class="btn ghost" data-go="plan">Zpět na plán</button>
+</div>
+</section>
+
+</main>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+
+/* nezlomitelné mezery po jednopísmenných předložkách, mezi číslem a jednotkou */
+function nb(root){
+ var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,list=[];
+ while((n=w.nextNode())){var p=n.parentNode&&n.parentNode.nodeName;if(p==='SCRIPT'||p==='STYLE')continue;list.push(n);}
+ list.forEach(function(t){
+  var s=t.nodeValue,r=s.replace(/(^|[\s(„])([vszkouaiVSZKOUAI]) /g,'$1$2 ').replace(/(^|[\s(„])([vszkouaiVSZKOUAI]) /g,'$1$2 ').replace(/(\d) (min|dní|dny|dnů|dne|µl|mm|%|×|h)(?![a-zěščřžýáíéúůďťňó])/g,'$1 $2');
+  if(r!==s)t.nodeValue=r;
+ });
+}
+
+/* ---------- body ---------- */
+var KEY='bb-imuno-2026';
+var S={score:0,attempted:0,seen:{},mist:{}};
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==='object'){S.score=+o.score||0;S.attempted=+o.attempted||0;S.seen=o.seen||{};S.mist=o.mist||{};}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function pill(){$('#score').textContent=S.score+' / '+S.attempted;}
+/* jednou za otázku: spočítá bod a při chybě uloží záznam k opakování */
+function once(key,ok,entry){
+ if(S.seen[key])return;
+ S.seen[key]=ok?1:2;S.attempted++;if(ok)S.score++;
+ if(!ok&&entry)S.mist[key]=entry;
+ pill();save();
+}
+function fixIt(key){var m=S.mist[key];if(m&&!m.fixed){m.fixed=true;save();}}
+function mistList(mod){return Object.keys(S.mist).map(function(k){return S.mist[k];}).filter(function(m){return m.mod===mod;});}
+function mistHtml(list){
+ return '<div class="mlist">'+list.map(function(m){
+  return '<div class="mi'+(m.fixed?' fx':'')+'">'+(m.sub?'<small>'+m.sub+'</small>':'')+
+   (m.story?'<div class="ms">'+m.story+'</div>':'')+
+   '<div class="mq">'+m.q+'</div><div class="mm">Tvoje odpověď: '+m.mine+'</div><div class="mg">Správně: '+m.good+'</div>'+
+   (m.e?'<div class="me">'+m.e+'</div>':'')+(m.fixed?'<div class="mf">✔ Při opakování už správně</div>':'')+'</div>';}).join('')+'</div>';
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* ---------- univerzální kvíz ---------- */
+function Quiz(root,items,cfg){
+ var i=0,got=0,answered=false;
+ function trackOf(){return cfg.autoTrack?items.map(function(x){return [x.ic,x.nm];}):cfg.track;}
+ function show(){
+  var it=items[i],idx=it.o.map(function(_,k){return k;});
+  if(!it.fixed)shuffle(idx);
+  answered=false;
+  var tr=trackOf();
+  var track=tr?'<div class="track'+(tr.length>8?' dense':'')+'" aria-hidden="true">'+tr.map(function(t,k){return '<span class="st '+(k<i?'done':(k===i?'now':''))+'" title="'+t[1]+'">'+t[0]+'</span>';}).join(tr.length>8?'':'<i class="ln"></i>')+'</div>':'';
+  root.innerHTML=track+'<div class="qcount">'+cfg.label+' '+(i+1)+' / '+items.length+'</div>'+
+   (it.story?'<div class="story">'+it.story+'</div>':'')+
+   '<h3 class="q">'+it.q+'</h3><div class="opts'+(it.fixed?' two':'')+'">'+
+   idx.map(function(k){return '<button class="opt" data-k="'+k+'">'+it.o[k]+'</button>';}).join('')+
+   '</div><div class="fb" hidden></div>';
+  $$('.opt',root).forEach(function(b){b.addEventListener('click',function(){pick(b,it);});});
+  nb(root);
+ }
+ function pick(b,it){
+  if(answered)return;answered=true;
+  var k=+b.getAttribute('data-k'),ok=(k===it.c),key=cfg.mod+'|'+it.q;
+  $$('.opt',root).forEach(function(x){x.disabled=true;var kk=+x.getAttribute('data-k');if(kk===it.c)x.classList.add('ok');else if(x===b)x.classList.add('bad');});
+  if(ok)fixIt(key);
+  once(key,ok,ok?null:{mod:cfg.mod,sub:cfg.sub||'',story:it.story||'',q:it.q,mine:it.o[k],good:it.o[it.c],e:it.e});
+  if(ok)got++;
+  var fb=$('.fb',root);fb.hidden=false;fb.className='fb '+(ok?'ok':'bad');
+  fb.innerHTML='<span class="v">'+(ok?(cfg.yes||'Správně!'):(cfg.no||'Tentokrát ne.'))+'</span>'+it.e+
+   '<div class="nx"><button class="btn alt">'+(i<items.length-1?'Další ▶':'Hotovo ✔')+'</button></div>';
+  $('.nx .btn',fb).addEventListener('click',function(){i++;if(i<items.length)show();else end();});
+  nb(fb);
+  try{fb.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){}
+ }
+ function end(){
+  var ml=mistList(cfg.mod).filter(function(m){return (m.sub||'')===(cfg.sub||'');});
+  var det=ml.length?'<details class="mdet"><summary>Moje chyby z této části ('+ml.length+')</summary>'+mistHtml(ml)+'</details>':'';
+  root.innerHTML='<div class="endbox"><div class="big">'+(got>=items.length*0.8?'🏆':got>=items.length*0.5?'👍':'📚')+'</div><h3>'+cfg.endTitle+' '+got+' / '+items.length+'</h3><p>'+cfg.endText(got,items.length)+'</p><button class="btn ghost" id="again">Zkusit znovu (bez nových bodů)</button> <button class="btn" id="nextmod">'+cfg.nextLabel+'</button></div>'+det;
+  $('#again',root).addEventListener('click',function(){i=0;got=0;show();});
+  $('#nextmod',root).addEventListener('click',function(){if(typeof cfg.next==='function')cfg.next();else go(cfg.next);});
+  nb(root);
+ }
+ show();
+}
+
+/* ---------- 1 · štafeta ---------- */
+var ST=[
+ {ic:'🔬',nm:'Makrofágy',core:1,
+  story:'⏱ <b>Minuta 0.</b> Tříska v prstu. S ní se do tkáně dostalo pár stovek bakterií <i>Staphylococcus aureus</i>.',
+  q:'Kdo zasáhne jako první, ještě dřív než se probere adaptivní imunita?',
+  o:['Tkáňové makrofágy a žírné buňky (rozpoznají bakterii přes TLR)','Plazmatické buňky vyrábějící IgG','Cytotoxické CD8+ T lymfocyty','Paměťové B lymfocyty'],c:0,
+  e:'Rezidentní makrofágy rozpoznají vzory typické pro bakterie (PAMP), například lipoproteiny a kyselinu lipoteichoovou přes TLR2, a začnou fagocytovat. Uvolňují TNF, IL-1, IL-6 a chemokiny. Plazmatické buňky ani efektorové T lymfocyty ještě neexistují: naivní lymfocyty se musejí nejdřív aktivovat, to trvá dny.'},
+ {ic:'🌡️',nm:'Zánět',core:1,
+  story:'⏱ <b>Hodina 1.</b> Prst je červený, teplý a oteklý.',
+  q:'Co se v tkáni děje s cévami?',
+  o:['Rozšíří se a zvýší se jejich propustnost, do tkáně proudí plazma a leukocyty','Úplně se stáhnou, aby bakterie neproniknuly do krve','Červené krvinky začnou fagocytovat bakterie','Z kostní dřeně se vyplaví všechny T lymfocyty'],c:0,
+  e:'TNF, IL-1, histamin a prostaglandiny způsobí vazodilataci a zvýšenou propustnost: rubor, calor, tumor, dolor. Endotel začne vystavovat adhezní molekuly (selektiny, ICAM-1) a chemokiny (CXCL8). Neutrofily se po cévní stěně odvalí, pevně přilnou a projdou do tkáně (diapedéza).'},
+ {ic:'🧩',nm:'Komplement',core:1,
+  story:'⏱ <b>Hodiny 1–2.</b> Bakterie ještě nemají žádné protilátky, ale v tkáňovém moku už je komplement.',
+  q:'Jak se označí povrch bakterií, aby je fagocyty snáz pozřely?',
+  o:['Opsonizace: povrch se pokryje C3b z komplementu','Somatická hypermutace','Klonální delece','Přeskupení genů V(D)J'],c:0,
+  e:'Komplement se aktivuje přímo na povrchu mikrobů (alternativní a lektinová dráha). C3b působí jako opsonin, protože fagocyty mají receptory pro C3b (CR1, CR3). Fragmenty C3a a C5a navíc lákají další buňky a zvyšují propustnost cév. Ostatní možnosti patří k lymfocytům.'},
+ {ic:'⚔️',nm:'Neutrofily',
+  story:'⏱ <b>Hodiny 2–6.</b> Do tkáně dorazily tisíce neutrofilů a pohlcují označené bakterie do fagozomů.',
+  q:'Čím neutrofil pozřenou bakterii zabíjí?',
+  o:['Respiračním vzplanutím (NADPH oxidáza, reaktivní formy kyslíku), proteázami a defensiny ve fagolyzozomu','Perforinem a granzymy, jako cytotoxické T lymfocyty','Protilátkami IgE, které sám vyrábí','Apoptózou vyvolanou receptorem Fas'],c:0,
+  e:'Fagozom splyne s granuly neutrofilu (elastáza, katepsin G, defensiny) a NADPH oxidáza vytvoří superoxid a z něj další reaktivní formy kyslíku. Neutrofily umějí vypustit i NETs, sítě z DNA s histony a proteázami. Perforin a granzymy patří cytotoxickým T lymfocytům a NK buňkám. Při defektu NADPH oxidázy vzniká chronická granulomatózní nemoc s opakovanými infekcemi stafylokoky a vláknitými houbami.'},
+ {ic:'🚶',nm:'Dendritická buňka',core:1,
+  story:'⏱ <b>Den 1–2.</b> Zpráva o útoku musí do mízní uzliny.',
+  q:'Kdo odnese „otisk“ bakterie do uzliny a ukáže ho naivním T lymfocytům?',
+  o:['Dendritická buňka (prezentuje peptid na molekulách MHC)','Erytrocyt','Plazmatická buňka','NK buňka'],c:0,
+  e:'Dendritické buňky pohltí antigen, dozrají (zvýší MHC II a kostimulační molekuly CD80/CD86, získají receptor CCR7) a mízními cévami putují do T-zóny uzliny. Jsou nejúčinnější buňky pro aktivaci naivních T lymfocytů.'},
+ {ic:'🔑',nm:'TCR a MHC',core:1,
+  story:'⏱ <b>Den 3–5.</b> V uzlině se potkává antigen s lymfocytem.',
+  q:'Co rozpoznává TCR naivního CD4+ T lymfocytu?',
+  o:['Peptid prezentovaný molekulou MHC II','Nativní protein volně rozpuštěný v plazmě','Lipopolysacharid přes receptor TLR4','Protilátku na povrchu B lymfocytu'],c:0,
+  e:'TCR rozpoznává peptid v komplexu s MHC (MHC restrikce): CD4 se váže na MHC II, CD8 na MHC I. K aktivaci je potřeba i druhý signál, kostimulace CD28 – CD80/CD86. Bez ní vzniká anergie, ne odpověď.'},
+ {ic:'🧭',nm:'Th17',
+  story:'⏱ <b>Den 5–7.</b> Dendritické buňky vylučují cytokiny, které „nasměrují“ naivní CD4+ T lymfocyty do správné podskupiny.',
+  q:'Která podskupina pomocných T lymfocytů je klíčová pro obranu proti extracelulárním bakteriím a houbám a přivolává neutrofily?',
+  o:['Th17 (IL-17, IL-22)','Th2 (IL-4, IL-5, IL-13)','Th1 (IFN-γ)','Treg (IL-10, TGF-β)'],c:0,
+  e:'Th17 vznikají v přítomnosti IL-6, TGF-β a IL-23. IL-17 přiměje epitel a stroma k tvorbě CXCL8 a G-CSF, a tím se přivolají neutrofily, IL-22 posiluje epitelové bariéry. Th1 (IL-12 → IFN-γ) míří proti intracelulárním patogenům, Th2 proti helmintům a při alergii, Treg odpověď tlumí. Pacienti s mutací STAT3 (hyper-IgE syndrom) mají málo Th17 a trpí stafylokokovými abscesy.'},
+ {ic:'🏭',nm:'Zárodečné centrum',core:1,
+  story:'⏱ <b>Týden 1–2.</b> Aktivovaný Tfh lymfocyt míří do zárodečného centra, kde čekají B lymfocyty.',
+  q:'Co se v zárodečném centru děje s B lymfocyty?',
+  o:['Somatická hypermutace a selekce (afinitní maturace) a přepnutí třídy na IgG','První přeskupení V(D)J genů','Negativní selekce jako v brzlíku','Přeměna B lymfocytů na T lymfocyty'],c:0,
+  e:'Enzym AID zavádí mutace do V genů, B lymfocyty se selektují podle afinity vazby na antigen (folikulární dendritické buňky, pomoc Tfh) a přepínají třídu IgM → IgG/IgA/IgE. Vznikají plazmatické buňky a paměťové B lymfocyty. V(D)J rekombinace proběhla mnohem dřív v kostní dřeni.'},
+ {ic:'🛡️',nm:'Protilátky',
+  story:'⏱ <b>Týden 2.</b> Plazmatické buňky začínají do krve uvolňovat velké množství IgG.',
+  q:'Jak IgG pomáhají v boji se stafylokokem? (Vyber nejúplnější odpověď.)',
+  o:['Opsonizují bakterii (Fc receptory fagocytů), aktivují komplement klasickou dráhou a neutralizují toxiny','Zabíjejí bakterie přímo jako perforin','Projdou stěnou bakterie a rozštěpí její DNA','Jen zabrání bakterii v dělení'],c:0,
+  e:'Fab část váže antigen, Fc část se váže na FcγR fagocytů (opsonizace) a na C1q (klasická dráha komplementu). IgG také neutralizují toxiny a adhezíny. Samy bakterii nezabíjejí, jsou „navigací“ pro fagocyty a komplement. Stafylokok se brání proteinem A, který váže Fc část IgG a opsonizaci ruší.'},
+ {ic:'🍂',nm:'Konec bitvy',
+  story:'⏱ <b>Týden 3.</b> Bakterie jsou pryč. V těle je ale obrovské množství efektorových T lymfocytů.',
+  q:'Co se s nimi stane?',
+  o:['Většina zanikne apoptózou, zůstane malá populace paměťových buněk','Všechny se přemění na paměťové buňky','Odejdou do brzlíku a čekají tam','Zůstanou aktivní a budou hlídat zbytek těla'],c:0,
+  e:'Když zmizí antigen a klesne množství IL-2 a dalších cytokinů přežití, nastupuje kontrakce: apoptóza (dráhy Bim a Fas/FasL). V modelových virových infekcích zanikne typicky 90–95 % efektorů, přežije malá část, z níž se tvoří paměť (typicky buňky s vysokým IL-7R). Odpověď tlumí také IL-10 a TGF-β z Treg. Selhání ukončení odpovědi vede k imunopatologii.'},
+ {ic:'🧠',nm:'Paměť',core:1,
+  story:'⏱ <b>O měsíc později.</b> Další tříska, další <i>S. aureus</i>. Tentokrát tu jsou paměťové lymfocyty.',
+  q:'Co se změní oproti první infekci?',
+  o:['Odpověď je rychlejší a silnější, hlavně IgG s vyšší afinitou','Odpověď bude stejně pomalá jako poprvé','Paměťové buňky zabijí bakterii samy, bez protilátek','Vrozená imunita se vypne, protože už není potřeba'],c:0,
+  e:'Paměťové B a T lymfocyty mají nižší aktivační práh, rychle se množí a diferencují. Hladina IgG stoupá už za 2–3 dny a dosáhne řádově vyšších hodnot. Na tom stojí očkování. Hned si to ověříš v simulátoru.'},
+ {ic:'☠️',nm:'Superantigen',
+  story:'⏱ <b>Epilog.</b> Jiný kmen <i>S. aureus</i> vyrábí toxin TSST-1. Pacientka má vysokou horečku, vyrážku, pokles tlaku a selhávání orgánů (syndrom toxického šoku).',
+  q:'Proč TSST-1 vyvolá tak masivní reakci?',
+  o:['Je to superantigen: váže MHC II mimo peptidovou štěrbinu a řetězec Vβ TCR, takže polyklonálně aktivuje velkou část T lymfocytů','Je to alergen, který vyvolá masivní tvorbu IgE','Rozloží komplement a zabrání opsonizaci','Přímo lyzuje všechny erytrocyty'],c:0,
+  e:'Klasický antigen aktivuje jen zlomek procenta T lymfocytů (asi 1 z 10⁴–10⁵ buněk), superantigen vazbou na konzervované oblasti Vβ a MHC II až několik procent až desítky procent. Důsledek je vyplavení IL-2, TNF a IFN-γ, tedy cytokinová bouře a šok. Obrana proti superantigenům stojí hlavně na protilátkách, které toxin neutralizují.'}
+];
+var sRoot=$('#q-stafeta');
+function startStafeta(full){
+ var items=ST.filter(function(x){return full||x.core;});
+ Quiz(sRoot,items,{mod:'stafeta',label:'Stanice',autoTrack:true,
+   yes:'Štafeta předána!',no:'Ouha, štafeta upadla.',endTitle:'Cíl! Skóre:',
+   endText:function(g,n){return g>=n-1?'Celá obranná reakce ti sedí. Pokračuj k simulátoru.':'Projdi si vysvětlení ještě jednou, ať ti pak v detektivovi neutečou souvislosti.';},
+   next:'simulator',nextLabel:'Dál: Simulátor ▶'});
+}
+sRoot.innerHTML='<p class="lead">Vyber délku štafety:</p><div class="opts"><button class="opt" data-m="0"><b>Základní</b> · 7 stanic, zhruba 12 minut</button><button class="opt" data-m="1"><b>Rozšířená</b> · 12 stanic (navíc neutrofily, Th17, protilátky, konec odpovědi a superantigen), zhruba 20 minut</button></div>';
+$$('.opt',sRoot).forEach(function(b){b.addEventListener('click',function(){startStafeta(b.getAttribute('data-m')==='1');});});
+
+/* ---------- 2 · simulátor ---------- */
+Quiz($('#q-sim'),[
+ {q:'Tip: o kolik bude vyšší vrchol IgG po druhém podání (po 4 týdnech) oproti prvnímu?',
+  o:['Zhruba stejný','Asi dvojnásobný','Řádově vyšší (≥ 10×)','Nižší, protože se imunita „vyčerpá“'],c:2,fixed:false,
+  e:'V učebnicových schématech je sekundární odpověď řádově vyšší, dřív nastupuje a déle trvá. V modelu pod tím si to zkus změnit: posuň odstup boosteru na pár dní a uvidíš, že paměť se potřebuje nejdřív vytvořit.'}
+],{mod:'simulator',label:'Tip',yes:'Dobrý odhad!',no:'Zkus to ověřit v grafu.',endTitle:'Hotovo.',endText:function(){return 'Teď hraj s posuvníky.';},next:'simulator',nextLabel:'Zůstat v simulátoru'});
+
+var sim={dose:3,b:28,adj:false};
+function resp(t,t0,lag,r,d,A){var x=t-t0-lag;if(x<=0)return 0;return A*(1-Math.exp(-x/r))*Math.exp(-x/d);}
+function Dd(){return 0.35+0.65*(1-Math.exp(-sim.dose/2));}
+function mem(){return Math.min(1,Math.max(0.05,(sim.b-7)/21));}
+function igm(t){var A=50*Dd()*(sim.adj?1.3:1);return resp(t,0,3,3,6,A)+resp(t,sim.b,2,3,6,A*0.6);}
+function igg1(t){var A=100*Dd()*(sim.adj?1.8:1),d=60*(sim.adj?1.5:1);return resp(t,0,7,6,d,A);}
+function igg(t){var A=100*Dd()*(sim.adj?1.8:1);return igg1(t)+resp(t,sim.b,2,3,150,A*12*mem());}
+function draw(){
+ var W=640,H=320,L=54,R=14,T=14,B=44,pw=W-L-R,ph=H-T-B,xmax=Math.max(90,sim.b+70);
+ function X(t){return L+t/xmax*pw;}
+ function Y(v){v=Math.max(v,1);return T+(1-Math.log(v)/Math.LN10/4)*ph;}
+ var s='',k,t;
+ for(k=0;k<=4;k++){var y=Y(Math.pow(10,k));s+='<line class="g" x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'"/><text class="tx" x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end">'+Math.pow(10,k)+'</text>';}
+ var step=xmax>150?30:20;
+ for(t=0;t<=xmax;t+=step){s+='<line class="g" x1="'+X(t)+'" x2="'+X(t)+'" y1="'+T+'" y2="'+(H-B)+'"/><text class="tx" x="'+X(t)+'" y="'+(H-B+16)+'" text-anchor="middle">'+t+'</text>';}
+ s+='<text class="ax" x="'+(L+pw/2)+'" y="'+(H-6)+'" text-anchor="middle">dny od první dávky</text>';
+ s+='<text class="ax" transform="translate(13 '+(T+ph/2)+') rotate(-90)" text-anchor="middle">relativní titr (log)</text>';
+ s+='<line class="bs" x1="'+X(sim.b)+'" x2="'+X(sim.b)+'" y1="'+T+'" y2="'+(H-B)+'"/><text class="tx" x="'+(X(sim.b)+4)+'" y="'+(T+12)+'">booster</text>';
+ s+='<text class="tx" x="'+(X(0)+4)+'" y="'+(T+12)+'">1. dávka</text>';
+ function path(f){var d='';for(var u=0;u<=xmax;u+=0.5){d+=(u===0?'M':'L')+X(u).toFixed(1)+' '+Y(f(u)).toFixed(1);}return d;}
+ s+='<path d="'+path(igm)+'" fill="none" stroke="#e0457b" stroke-width="3" stroke-linejoin="round"/>';
+ s+='<path d="'+path(igg)+'" fill="none" stroke="#2f9e6a" stroke-width="3.5" stroke-linejoin="round"/>';
+ $('#chart').innerHTML=s;
+ var p1=0,p2=0,u;
+ for(u=0;u<=xmax;u+=0.5){p1=Math.max(p1,igg1(u));if(u>=sim.b)p2=Math.max(p2,igg(u));}
+ $('#r1').textContent=Math.round(p1);$('#r2').textContent=Math.round(p2);
+ var ratio=p2/p1;$('#r3').textContent='× '+(ratio<10?ratio.toFixed(1).replace('.',','):Math.round(ratio));
+ var n=$('#simnote');
+ if(sim.b<21){n.className='note warn';n.innerHTML='<b>Příliš brzy.</b> Zárodečná centra ještě nestihla vytvořit paměťové B lymfocyty a plazmatické buňky s afinitou, proto je boost malý. Proto se mezi dávkami dodržují odstupy (týdny).';}
+ else if(sim.b>120){n.className='note';n.innerHTML='<b>Paměť drží.</b> I po mnoha měsících paměťové lymfocyty rychle odpoví. Hladina protilátek ale mezitím klesla, proto se u řady vakcín přeočkovává po letech.';}
+ else{n.className='note';n.innerHTML='<b>Paměť je připravena.</b> Po boosteru nastupuje IgG za 2–3 dny a vrchol je řádově vyšší. Adjuvans zesiluje signál pro dendritické buňky, proto stejná dávka antigenu vyvolá víc.';}
+ $('#v-dose').textContent=String(sim.dose).replace('.',',')+' (relativně)';$('#v-b').textContent=sim.b+' dní';
+ nb($('#p-simulator'));
+}
+$('#s-dose').addEventListener('input',function(){sim.dose=+this.value;draw();});
+$('#s-b').addEventListener('input',function(){sim.b=+this.value;draw();});
+$('#s-adj').addEventListener('change',function(){sim.adj=this.checked;draw();});
+draw();
+
+/* ---------- 3 · detektiv ---------- */
+Quiz($('#q-det'),[
+ {story:'👶 <b>Případ 1 · Kojenec, 5 měsíců.</b> Třetí zápal plic, kandidóza v ústech, neprospívá. Starší bratr zemřel v kojeneckém věku na infekci. Krevní obraz: výrazná lymfopenie, T lymfocyty téměř chybí, protilátky nízké.',
+  q:'Co mu je?',
+  o:['SCID: těžká kombinovaná imunodeficience','Alergie typu I','Autoimunitní nemoc, T lymfocyty napadají vlastní tkáně','Jen časté nachlazení, nic zvláštního'],c:0,
+  e:'SCID je porucha vývoje T lymfocytů (příčiny např. IL2RG, ADA, RAG1/2). Bez T pomoci selže i tvorba protilátek. Bez léčby (transplantace hematopoetických kmenových buněk, genová terapie) děti umírají v prvním roce. Živé vakcíny jsou kontraindikované. V řadě zemí se proto dělá novorozenecký screening z kapky krve pomocí TREC (T-cell receptor excision circles).'},
+ {story:'🥜 <b>Případ 2 · Studentka na školní oslavě.</b> Ochutnala sušenku s arašídy. Za 10 minut kopřivka, otok rtů a jazyka, sípání, tlak 70/40.',
+  q:'Jaký je mechanismus a čím se začíná léčit?',
+  o:['Hypersenzitivita typu I (IgE, žírné buňky, histamin), adrenalin i.m.','Hypersenzitivita typu IV (T lymfocyty), nejdřív kortikoid do žíly','Imunokomplexová reakce typu III, antibiotika','Autoimunita, imunosupresiva'],c:0,
+  e:'U senzibilizované osoby má žírná buňka navázaný specifický IgE. Alergen zesíťuje FcεRI a vyvolá degranulaci (histamin, tryptáza) a tvorbu leukotrienů. Lékem první volby je adrenalin intramuskulárně (stehno). Antihistaminika a kortikoidy jsou jen doplněk.'},
+ {story:'🦋 <b>Případ 3 · Žena, 26 let.</b> Únava, bolesti kloubů, vyrážka přes tváře a nos po slunění, pěnivá moč. Laboratoř: ANA a anti-dsDNA pozitivní, C3 a C4 nízké.',
+  q:'Kterou diagnózu naznačují nálezy?',
+  o:['SLE: autoprotilátky, imunokomplexy a spotřeba komplementu','Celiakie','Alergická rýma','Běžná virová infekce'],c:0,
+  e:'Systémový lupus erythematodes je ztráta tolerance k jaderným antigenům (dsDNA, Sm). Imunokomplexy se ukládají v glomerulech a kůži, aktivují komplement a ten se spotřebovává (nízké C3, C4). Ženy jsou postiženy asi 9× častěji. Souvislost: u refrakterního lupusu se dnes zkoušejí CAR-T lymfocyty proti CD19.'},
+ {story:'🧫 <b>Případ 4 · Muž, 34 let.</b> Hubnutí, noční pocení, kvasinky v ústech, suchý kašel. RTG plic: oboustranné infiltráty (<i>Pneumocystis jirovecii</i>). CD4+ T lymfocyty: 120/µl (norma zhruba 500–1 500).',
+  q:'Co za tím stojí?',
+  o:['Pokročilá HIV infekce (AIDS): ubývají CD4+ T lymfocyty','Leukemie z B lymfocytů','Deficit komplementu C3','Alergie typu IV'],c:0,
+  e:'HIV se váže přes gp120 na CD4 a koreceptor (CCR5/CXCR4) a ničí CD4+ T lymfocyty, tedy pomocné buňky celé adaptivní odpovědi. Pod 200 CD4/µl přicházejí oportunní infekce (Pneumocystis, kandidóza, toxoplazmóza). Kombinovaná antiretrovirová terapie dnes zajistí téměř normální délku života a při nedetekovatelné virémii se infekce nepřenáší (U=U).'},
+ {story:'💉 <b>Případ 5 · Zdravotní sestra před nástupem na oddělení.</b> Dostala do předloktí tuberkulin (PPD). Po 10 minutách nic. Za dva dny tvrdý zarudlý infiltrát o průměru 15 mm.',
+  q:'Který mechanismus reakci způsobil?',
+  o:['Hypersenzitivita typu IV: Th1 lymfocyty a makrofágy (zpožděný typ)','Typ I: IgE a histamin','Typ II: cytotoxické protilátky','Typ III: imunokomplexy'],c:0,
+  e:'Paměťové Th1 lymfocyty rozpoznají antigeny <i>Mycobacterium tuberculosis</i> v kůži, uvolní IFN-γ a aktivují makrofágy. Vrchol je za 48–72 hodin a protilátky v tom nehrají hlavní roli. Test ukazuje senzibilizaci, nikoli aktivní tuberkulózu. Dnes se často používá krevní test IGRA, který měří uvolnění IFN-γ z T lymfocytů.'},
+ {story:'💊 <b>Případ 6 · Muž s melanomem.</b> Dostává anti-PD-1 protilátku (pembrolizumab). Nádor se zmenšuje, ale po 7 týdnech má průjmy a bolesti břicha. Kolonoskopie: zánět sliznice, infiltrát T lymfocytů.',
+  q:'Proč?',
+  o:['Blokáda PD-1 uvolnila brzdy T lymfocytů: imunitně podmíněná kolitida (irAE)','Nádor metastazoval do střeva','Alergie na lék typu I','Selhání komplementu'],c:0,
+  e:'PD-1 je brzdový receptor (checkpoint). Jeho blokáda posílí protinádorovou odpověď, ale oslabí periferní toleranci i jinde: kolitida, hepatitida, tyreoiditida, pneumonitida. Léčí se kortikoidy, v těžších případech infliximabem nebo vedolizumabem. Za objev brzd T lymfocytů (CTLA-4, PD-1) dostali Allison a Honjo Nobelovu cenu 2018.'}
+],{mod:'detektiv',label:'Případ',track:[['👶','SCID'],['🥜','Anafylaxe'],['🦋','Lupus'],['🧫','HIV'],['💉','Tuberkulin'],['💊','Checkpoint']].map(function(x){return [x[0],'Případ'];}),
+   yes:'Případ uzavřen!',no:'Tohle byla slepá stopa.',endTitle:'Případy uzavřeny:',
+   endText:function(g,n){return g>=n-1?'Výborný detektiv. Zbývá odlišit fakta od mýtů.':'Projdi si vysvětlení. Většina chyb bývá ve směšování typů hypersenzitivit.';},
+   next:'myty',nextLabel:'Dál: Fakt, nebo mýtus? ▶'});
+
+/* ---------- 4 · mýty ---------- */
+Quiz($('#q-myty'),[
+ {q:'„Doplňky stravy a vitamíny dokážou imunitu zdravého člověka posílit nad normál.“',o:['Fakt','Mýtus'],c:1,fixed:true,
+  e:'Imunitní systém je regulovaná síť, ne sval. Nedostatek (zinek, vitamin D, bílkoviny) funkci zhoršuje a jeho doplnění pomůže. U dobře živeného člověka ale vyšší dávky nic „nenavýší“. Silnější nemusí znamenat lepší: přehnaná aktivace se projeví jako alergie a autoimunita.'},
+ {q:'„Antibiotika pomáhají proti virům, například při chřipce.“',o:['Fakt','Mýtus'],c:1,fixed:true,
+  e:'Antibiotika cílí na struktury bakterií (buněčná stěna, ribozomy). Viry se množí v našich buňkách, proti nim se používají antivirotika a vakcíny. Zbytečná antibiotika podporují rezistenci a ničí střevní mikrobiom.'},
+ {q:'„Horečka je součást obrany těla, ne jen příznak.“',o:['Fakt','Mýtus'],c:0,fixed:true,
+  e:'Pyrogenní cytokiny IL-1, IL-6 a TNF zvýší v hypotalamu prostaglandin E2 a posunou „termostat“. Vyšší teplota zrychluje funkci imunitních buněk a zpomaluje růst některých patogenů. Neznamená to, že se nikdy nemá snižovat: u malých dětí, rizikových pacientů nebo při velmi vysoké teplotě ano.'},
+ {q:'„Očkování dítěte přetíží imunitní systém, protože dostane příliš mnoho antigenů najednou.“',o:['Fakt','Mýtus'],c:1,fixed:true,
+  e:'Dítě se denně setkává s tisíci antigeny (mikrobiom, potrava, viry). Vakcíny přidávají jen zlomek. Podle odhadu Offita a kol. (Pediatrics 2002) by kojenec teoreticky zvládl odpovědět na desítky tisíc vakcín najednou.'},
+ {q:'„Alergie je imunitní odpověď na látku, která pro tělo není nebezpečná.“',o:['Fakt','Mýtus'],c:0,fixed:true,
+  e:'Alergen (pyl, arašíd) je neškodný. U predisponovaného člověka vede Th2 odpověď k tvorbě IgE a senzibilizaci žírných buněk. Při opakovaném kontaktu pak následuje degranulace.'},
+ {q:'„Novorozenec dostává od matky protilátky.“',o:['Fakt','Mýtus'],c:0,fixed:true,
+  e:'IgG prochází placentou přes receptor FcRn (hlavně ve třetím trimestru), sekreční IgA se dostává do střeva mateřským mlékem. Ochrana vydrží několik měsíců, než dozraje vlastní tvorba protilátek.'},
+ {q:'„Vysoký počet leukocytů v krvi znamená silnou imunitu.“',o:['Fakt','Mýtus'],c:1,fixed:true,
+  e:'Leukocytóza je jen nález. Bývá při bakteriální infekci, stresu, léčbě kortikoidy, ale i u leukemie. Rozhoduje funkce a složení buněk. U leukemie je leukocytů hodně, a přesto infekce nezvládají.'},
+ {q:'„Dítě, které prodělá 8 virových rýmiček za rok, má nejspíš poruchu imunity.“',o:['Fakt','Mýtus'],c:1,fixed:true,
+  e:'Předškolní děti prodělají běžně 6–10 respiračních infekcí ročně, protože se s viry setkávají poprvé. Varovné signály imunodeficience jsou těžké opakované bakteriální infekce, neobvyklé patogeny, špatné prospívání a rodinný výskyt.'}
+],{mod:'myty',label:'Tvrzení',track:null,yes:'Sedí!',no:'Naletěl(a) jsi.',endTitle:'Odhalené mýty:',
+   endText:function(g,n){return g>=n-1?'Tobě zdravý rozum a imunologie nikdo nezmanipuluje.':'Mýty se šíří právě proto, že znějí věrohodně. Vždy se ptej na mechanismus.';},
+   next:'trendy',nextLabel:'Dál: Trendy ▶'});
+
+/* ---------- 5 · trendy ---------- */
+var cards=[
+ {em:'🧬',t:'CAR-T lymfocyty: z onkologie do revmatologie',b:'T lymfocyty pacienta se geneticky vybaví chimérickým receptorem (CAR) proti CD19 nebo BCMA a zlikvidují B lymfocyty včetně těch, které vyrábějí autoprotilátky. U refrakterního lupusu popsali Mackensen a kol. remise i po vysazení léků. Souhrnná analýza 31 studií (243 pacientů) na ACR 2026 ukázala konzistentní pokles aktivity SLE. Otevřené otázky: dlouhodobá bezpečnost, cena a hotové alogenní varianty.',r:'Mackensen a kol., Nat Med 2022; ACR Convergence 2026'},
+ {em:'🚦',t:'Checkpoint inhibitory: uvolni brzdy',b:'Blokáda CTLA-4 a PD-1/PD-L1 uvolní T lymfocyty proti nádoru. Nobelova cena 2018 (Allison, Honjo). Cenou jsou imunitně podmíněné nežádoucí účinky (kolitida, tyreoiditida, hepatitida), viz případ 6. Dnes se kombinují s chemoterapií i vakcínami.',r:'Nobelova cena za fyziologii a lékařství 2018'},
+ {em:'💉',t:'mRNA vakcíny: od covidu k nádorům',b:'Nukleosidově modifikovaná mRNA v lipidových nanočásticích (Karikó, Weissman, Nobelova cena 2023) méně aktivuje vrozené senzory a dobře se překládá. Individualizovaná vakcína intismeran autogene kóduje až 34 neoantigenů z nádoru pacienta. V kombinaci s pembrolizumabem snížila ve fázi 3 INTerpath-001 u resekovaného melanomu riziko recidivy nebo úmrtí o 42 % proti samotnému pembrolizumabu (1 137 pacientů).',r:'Oznámení Merck a Moderna 2026, čeká na plnou publikaci a registraci'},
+ {em:'🧠',t:'Trained immunity: paměť vrozené imunity',b:'Monocyty, NK buňky i jejich prekurzory v kostní dřeni se po podnětu (BCG, β-glukan) epigeneticky a metabolicky přeprogramují a na další podnět reagují silněji, i na jiný patogen. Může chránit, ale i škodit (ateroskleróza, chronický zánět). Termín zavedl Netea a kol. 2011, aktuální přehled o „maladaptivní“ variantě vyšel v JCI 2025.',r:'Netea a kol., Cell Host Microbe 2011; Sviridov, Netea, Bukrinsky, J Clin Invest 2025'},
+ {em:'🦠',t:'Mikrobiom vychovává imunitu',b:'Střevní bakterie utvářejí imunitní systém: segmentované vláknité bakterie vyvolávají Th17 lymfocyty, některé klostridie a jejich butyrát podporují regulační T lymfocyty. Dysbióza se spojuje s alergiemi, zánětlivými střevními nemocemi a odpovědí na imunoterapii nádorů.',r:'Ivanov a kol., Cell 2009'},
+ {em:'🇨🇿',t:'Česká stopa: Milan Hašek',b:'Milan Hašek (1925–1984) v 50. letech spojil krevní oběh kuřecích embryí (parabióza) a ukázal, že jedinec může získat toleranci k cizím buňkám. Jeho práce z roku 1953 patřila k základům teorie získané imunologické tolerance, za niž dostali v roce 1960 Nobelovu cenu Burnet a Medawar.',r:'Hašek M., 1953'}
+];
+$('#flips').innerHTML=cards.map(function(c){return '<div class="fc" role="button" tabindex="0" aria-pressed="false"><div class="fin"><div class="face f"><span class="em">'+c.em+'</span><b>'+c.t+'</b><small>Klikni a otoč</small></div><div class="face b">'+c.b+'<span class="ref">'+c.r+'</span></div></div></div>';}).join('');
+$$('.fc').forEach(function(el){
+ function tg(){el.classList.toggle('flip');el.setAttribute('aria-pressed',el.classList.contains('flip'));}
+ el.addEventListener('click',tg);
+ el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tg();}});
+});
+
+/* ---------- bonus ---------- */
+function openBon(n){var d=$$('.bon');if(!d[n])return;d[n].open=true;try{d[n].scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}}
+
+/* A · spoj cytokin s funkcí */
+function Match(root,pairs){
+ var sel=null,done=0,mist=0,tried={},n=pairs.length;
+ var defs=shuffle(pairs.map(function(p,i){return {d:p[1],i:i};}));
+ root.innerHTML='<p class="lead">Klikni na cytokin a potom na jeho hlavní funkci.</p>'+
+  '<div class="mt"><div class="col" id="mt-l">'+pairs.map(function(p,i){return '<button class="tm" data-i="'+i+'">'+p[0]+'</button>';}).join('')+'</div>'+
+  '<div class="col" id="mt-r">'+defs.map(function(d){return '<button data-i="'+d.i+'">'+d.d+'</button>';}).join('')+'</div></div>'+
+  '<p class="tiny" id="mt-s">Spojeno 0 / '+n+' · chyby 0</p><div class="fb" id="mt-f" hidden></div>';
+ var L=$$('#mt-l button',root),R=$$('#mt-r button',root),st=$('#mt-s',root);
+ function status(){st.textContent='Spojeno '+done+' / '+n+' · chyby '+mist;}
+ L.forEach(function(b){b.addEventListener('click',function(){
+  if(b.classList.contains('ok'))return;
+  L.forEach(function(x){x.classList.remove('sel');});
+  sel=b;b.classList.add('sel');});});
+ R.forEach(function(b){b.addEventListener('click',function(){
+  if(!sel||b.classList.contains('ok'))return;
+  var si=+sel.getAttribute('data-i'),ok=(si===+b.getAttribute('data-i'));
+  once('bonus|match|'+pairs[si][0],ok,ok?null:{mod:'bonus',sub:'A · Spoj cytokin s funkcí',story:'',q:'Jaká je hlavní funkce cytokinu <b>'+pairs[si][0]+'</b>?',mine:b.textContent,good:pairs[si][1],e:''});
+  if(ok){
+   sel.classList.remove('sel');sel.classList.add('ok');b.classList.add('ok');sel.disabled=true;b.disabled=true;sel=null;done++;
+  }else{
+   mist++;b.classList.add('bad');setTimeout(function(){b.classList.remove('bad');},700);
+  }
+  status();
+  if(done===n){var f=$('#mt-f',root);f.hidden=false;f.className='fb '+(mist<=2?'ok':'');f.innerHTML='<span class="v">Hotovo! Chyb: '+mist+'.</span>Cytokiny se obvykle neřadí podle „jedné“ funkce, ale podle toho, kterou odpověď nasměrují: IL-12 a IFN-γ k Th1 (intracelulární patogeny), IL-4 k Th2 a IgE, IL-17 k neutrofilům, TGF-β a IL-10 k toleranci a útlumu.';nb(f);}
+ });});
+ nb(root);
+}
+Match($('#g-match'),[
+ ['IL-2','růstový faktor aktivovaných T lymfocytů, podporuje i regulační T lymfocyty'],
+ ['IFN-γ','aktivuje makrofágy a podporuje odpověď typu Th1'],
+ ['IL-4','podporuje Th2 odpověď a přepnutí B lymfocytů na IgE'],
+ ['IL-12','z dendritických buněk a makrofágů, vede k Th1 a aktivuje NK buňky'],
+ ['IL-17','přivolává neutrofily a posiluje obranu kůže a sliznic'],
+ ['IL-6','pyrogen, v játrech spouští tvorbu proteinů akutní fáze (CRP)'],
+ ['TGF-β','podporuje regulační T lymfocyty a přepnutí na IgA'],
+ ['IL-10','tlumí zánět a funkci makrofágů a dendritických buněk']
+]);
+
+/* B · seřaď dráhu lymfocytu */
+function Order(root,title,items,expl){
+ var n=items.length,cur=shuffle(items.map(function(_,i){return i;})),okey='bonus|order|'+title;
+ var goodHtml='<ol class="gl">'+items.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ol>';
+ function logOrder(mine){once(okey,false,{mod:'bonus',sub:'B · Seřaď dráhu lymfocytu',story:'',q:'Seřaď správně: '+title,mine:mine,good:goodHtml,e:expl});}
+ var same=true;while(same){same=cur.every(function(v,k){return v===k;});if(same)shuffle(cur);}
+ function render(res,showExpl){
+  root.innerHTML='<h3>'+title+'</h3><ol class="ord">'+cur.map(function(v,k){
+   var cls=res?(res[k]?'ok':'bad'):'';
+   return '<li class="'+cls+'"><span class="n">'+(k+1)+'</span><span class="tx">'+items[v]+'</span><span class="mv"><button data-k="'+k+'" data-d="-1" aria-label="Posunout nahoru">▲</button><button data-k="'+k+'" data-d="1" aria-label="Posunout dolů">▼</button></span></li>';}).join('')+
+   '</ol><button class="btn alt" data-a="chk">Zkontrolovat</button> <button class="btn ghost" data-a="sol">Ukázat řešení</button><div class="fb" hidden></div>';
+  $$('.mv button',root).forEach(function(b){b.addEventListener('click',function(){
+   var k=+b.getAttribute('data-k'),d=+b.getAttribute('data-d'),j=k+d;if(j<0||j>=n)return;
+   var t=cur[k];cur[k]=cur[j];cur[j]=t;render(null);});});
+  $('[data-a=chk]',root).addEventListener('click',check);
+  $('[data-a=sol]',root).addEventListener('click',solve);
+  if(showExpl)showFb(showExpl.cls,showExpl.html);
+  nb(root);
+ }
+ function showFb(cls,html){var f=$('.fb',root);f.hidden=false;f.className='fb '+cls;f.innerHTML=html;nb(f);}
+ function check(){
+  var res=cur.map(function(v,k){return v===k;}),good=res.filter(Boolean).length,all=good===n;
+  if(all){fixIt(okey);once(okey,true);}else logOrder('Na správném místě bylo '+good+' z '+n+' kroků');
+  render(res,all?{cls:'ok',html:'<span class="v">Přesně tak!</span>'+expl}:{cls:'bad',html:'<span class="v">Na správném místě je '+good+' z '+n+'.</span>Zkus přesunout červené kroky. Řešení se dá zobrazit tlačítkem.'});
+ }
+ function solve(){
+  logOrder('Řešení bylo zobrazeno bez vlastního pokusu');
+  cur=items.map(function(_,i){return i;});
+  render(cur.map(function(){return true;}),{cls:'',html:'<span class="v">Správné pořadí</span>'+expl});
+ }
+ render(null);
+}
+Order($('#g-ordB'),'Dráha B lymfocytu',[
+ 'Kostní dřeň: přeskupení V(D)J genů pro těžký a lehký řetězec (RAG1/2)',
+ 'Kostní dřeň: centrální tolerance (delece, editace receptoru nebo anergie autoreaktivních klonů)',
+ 'Zralý naivní B lymfocyt putuje krví do folikulu sekundárního mízního orgánu',
+ 'BCR rozpozná antigen a B lymfocyt dostane pomoc od Tfh lymfocytu (CD40 – CD40L)',
+ 'Zárodečné centrum: somatická hypermutace, selekce podle afinity a přepnutí třídy',
+ 'Diferenciace v plazmatickou buňku nebo paměťový B lymfocyt'
+],'B lymfocyt se vyvíjí v kostní dřeni (tvorba receptoru a první kontrola autoreaktivity) a teprve v periferních orgánech se setká s antigenem. Afinitní maturace a přepnutí třídy probíhají až po aktivaci v zárodečném centru.');
+Order($('#g-ordT'),'Dráha T lymfocytu',[
+ 'Prekurzor z kostní dřeně přichází do brzlíku (dvojitě negativní CD4⁻CD8⁻)',
+ 'Přeskupení genu pro TCRβ a signál pre-TCR, buňky se množí',
+ 'Dvojitě pozitivní CD4⁺CD8⁺ buňky přeskupí TCRα',
+ 'Pozitivní selekce v kůře brzlíku (rozpoznání vlastního MHC, jinak smrt zanedbáním)',
+ 'Negativní selekce v dřeni brzlíku (silná vazba na vlastní peptidy, AIRE, delece)',
+ 'Jednopozitivní CD4⁺ nebo CD8⁺ naivní T lymfocyt opouští brzlík'
+],'Pozitivní selekce zajistí, že TCR rozpoznává vlastní MHC, negativní selekce vyřadí silně autoreaktivní klony. Část autoreaktivních buněk se přemění na regulační T lymfocyty.');
+
+/* C · třídička hypersenzitivit */
+var HY=['Typ I','Typ II','Typ III','Typ IV'];
+Quiz($('#q-hyp'),[
+ {q:'Sezónní alergická rýma na pyl břízy',o:HY,c:0,fixed:true,e:'Okamžitý typ: IgE navázaný na žírných buňkách, degranulace po kontaktu s alergenem.'},
+ {q:'Hemolytická nemoc novorozence (Rh inkompatibilita)',o:HY,c:1,fixed:true,e:'IgG protilátky matky proti antigenu na erytrocytech plodu vedou k opsonizaci, aktivaci komplementu a destrukci buněk (cytotoxická reakce typu II).'},
+ {q:'Poststreptokoková glomerulonefritida',o:HY,c:2,fixed:true,e:'Imunokomplexy se ukládají v glomerulech, aktivují komplement a přitahují neutrofily (typ III).'},
+ {q:'Alergie na nikl z bižuterie (kontaktní dermatitida)',o:HY,c:3,fixed:true,e:'Zpožděný typ zprostředkovaný T lymfocyty, reakce za 24–72 hodin. Protilátky nejsou rozhodující.'},
+ {q:'Goodpastureův syndrom',o:HY,c:1,fixed:true,e:'Protilátky proti kolagenu IV (α3 řetězec) v bazálních membránách glomerulů a alveolů, typ II.'},
+ {q:'Sérová nemoc po podání koňského antiséra',o:HY,c:2,fixed:true,e:'Imunokomplexy cizorodých bílkovin s protilátkami, typicky 7–14 dní po podání (typ III).'},
+ {q:'Celiakie',o:HY,c:3,fixed:true,e:'Poškození střevní sliznice zprostředkovávají T lymfocyty, které rozpoznají deamidovaný gliadin prezentovaný molekulami HLA-DQ2/DQ8. Protilátky anti-tTG slouží k diagnostice, ale hlavním mechanismem poškození je typ IV.'},
+ {q:'Myasthenia gravis',o:HY,c:1,fixed:true,e:'Protilátky proti nikotinovému acetylcholinovému receptoru na nervosvalové ploténce. Klasicky se řadí k typu II (protilátky proti receptorům na povrchu buněk).'}
+],{mod:'bonus',sub:'C · Třídička hypersenzitivit',label:'Příklad',yes:'Správně zařazeno!',no:'Špatná přihrádka.',endTitle:'Zařazeno správně:',
+   endText:function(g,n){return g>=n-1?'Třídění hypersenzitivit ti jde.':'Zapamatuj si vodítko: I = IgE a minuty, II = protilátky na buňkách, III = imunokomplexy, IV = T lymfocyty a dny.';},
+   next:function(){openBon(3);},nextLabel:'Dál: Laboratoř ▶'});
+
+/* D · laboratoř */
+Quiz($('#q-lab'),[
+ {story:'🐭 <b>Pokus 1.</b> Myš s vyřazeným genem <i>Rag1</i>.',q:'Co najdeš ve slezině?',
+  o:['Žádné zralé T ani B lymfocyty, NK a myeloidní buňky jsou přítomné','Normální T lymfocyty, ale žádné B lymfocyty','Normální B lymfocyty, ale žádné T lymfocyty','Jen plazmatické buňky'],c:0,
+  e:'RAG1/2 jsou nutné pro V(D)J rekombinaci TCR i BCR genů, bez nich se vývoj lymfocytů zastaví. Vrozené buňky zůstávají. Rag1⁻/⁻ myš je základní bezlymfocytový model a obdoba lidské SCID.'},
+ {story:'🐭 <b>Pokus 2.</b> Nude myš (mutace <i>Foxn1</i>) přijme štěp lidského nádoru.',q:'Proč se štěp neodmítne?',
+  o:['Nemá brzlík, tedy ani zralé T lymfocyty, a odmítnutí štěpu je závislé na T lymfocytech','Nemá žádný imunitní systém','Její MHC je shodné s lidským','Její B lymfocyty nádor nepoznají, a to stačí'],c:0,
+  e:'Foxn1 je nutný pro vývoj epitelu brzlíku. Bez brzlíku nevznikají zralé T lymfocyty. Nude myši mají přesto funkční NK buňky a B lymfocyty. Pro důkladnější imunodeficienci se dnes používají kmeny jako NSG (NOD-scid <i>Il2rg</i>⁻/⁻).'},
+ {story:'🧑‍⚕️ <b>Pokus 3 (klinický).</b> Pacient s vysokým IgM, nízkými IgG, IgA a IgE a opakovanými bakteriálními infekcemi. V uzlinách chybí zárodečná centra.',q:'Který defekt je nejpravděpodobnější?',
+  o:['Chybění CD40L na Th lymfocytech (hyper-IgM syndrom)','Defekt NADPH oxidázy','Deficit C3 komplementu','Defekt řetězce γc receptoru pro IL-2 (SCID)'],c:0,
+  e:'CD40L (CD154) na aktivovaných Th lymfocytech se váže na CD40 na B lymfocytech. Bez tohoto signálu neproběhne přepnutí třídy ani tvorba zárodečných center, IgM je normální nebo zvýšený. Často X-vázané (gen <i>CD40LG</i>).'},
+ {story:'🧑‍⚕️ <b>Pokus 4 (klinický).</b> Dítě prodělalo už dvě invazivní meningokokové infekce (<i>Neisseria meningitidis</i>).',q:'Který deficit je nejpravděpodobnější?',
+  o:['Terminální složky komplementu (C5–C9, tvorba MAC)','Deficit IgE','Absence brzlíku','Defekt perforinu'],c:0,
+  e:'MAC (C5b–C9) je pro lýzu gramnegativních diplokoků rodu <i>Neisseria</i> klíčový. Pacienti s deficitem C5–C9 mají opakované invazivní neisserie. Deficity časných složek (C1–C4) vedou spíš k autoimunitě (SLE) a k infekcím zapouzdřenými bakteriemi.'},
+ {story:'📜 <b>Klasický pokus.</b> Zinkernagel a Doherty (1974): cytotoxické T lymfocyty myši kmene A infikované virem LCMV lyzují infikované cílové buňky kmene A, ale ne buňky kmene B (infikované stejným virem).',q:'Co z toho plyne?',
+  o:['TCR rozpoznává antigen jen v kontextu vlastních molekul MHC (MHC restrikce)','Virus se v kmeni B nemnoží','Protilátky kmene A zabíjejí buňky kmene B','Cytotoxické T lymfocyty antigen nepotřebují'],c:0,
+  e:'Objev MHC restrikce (Nobelova cena za fyziologii a lékařství 1996) ukázal, že T lymfocyty vidí cizí peptid v komplexu s vlastním MHC. Později se potvrdilo, že TCR kontaktuje peptid i MHC současně.'}
+],{mod:'bonus',sub:'D · Laboratoř',label:'Pokus',yes:'Správná hypotéza!',no:'Tahle hypotéza neobstála.',endTitle:'Hypotézy:',
+   endText:function(g,n){return g>=n-1?'Výborně, přemýšlíš jako experimentátor.':'Zkus si u každého pokusu říct, který článek obrany chybí, a z toho odvodit, co bude chybět v nálezu.';},
+   next:'zaver',nextLabel:'Dál: Závěr ▶'});
+
+
+/* ---------- závěr: souhrn po kapitolách ---------- */
+var CH=[
+ {id:'stafeta',t:'1 · Imunitní štafeta',
+  sum:'Obrana proti bakteriální infekci probíhá v časovém sledu. Během minut až hodin zasahuje vrozená imunita: tkáňové makrofágy rozpoznají mikrobní vzory (PAMP) přes receptory typu TLR, uvolní TNF, IL-1 a IL-6 a vyvolají zánět s rozšířením cév a příchodem neutrofilů. Komplement označí povrch bakterií (opsonizace C3b) a neutrofily je zabíjejí respiračním vzplanutím, proteázami a sítěmi NETs. Dendritické buňky odnesou antigen do mízní uzliny a prezentují peptid na MHC II naivním CD4+ T lymfocytům, které se při kostimulaci CD28–CD80/CD86 diferencují (u extracelulárních bakterií hlavně na Th17 a Tfh). Tfh lymfocyty vedou B lymfocyty v zárodečném centru k somatické hypermutaci, afinitní maturaci a přepnutí třídy a vzniklé IgG opsonizují, aktivují komplement a neutralizují toxiny. Po zničení bakterií většina efektorových lymfocytů zanikne apoptózou a zůstane paměť, která při dalším setkání odpoví rychleji a silněji. Superantigeny tento řád obcházejí, protože aktivují T lymfocyty polyklonálně.',
+  kw:['PAMP a TLR','opsonizace','NETs','MHC II','kostimulace','Th17','Tfh','zárodečné centrum','AID','paměťové buňky','superantigen']},
+ {id:'simulator',t:'2 · Simulátor protilátek',
+  sum:'Primární protilátková odpověď má latenci několik dní, nejdřív vzniká IgM a po přepnutí třídy IgG s postupně rostoucí afinitou. Sekundární odpověď zajišťují paměťové B a T lymfocyty s nižším aktivačním prahem: nastupuje během 2–3 dnů, hladina IgG je řádově vyšší a drží déle. Booster podaný příliš brzy vyvolá slabší odpověď, protože zárodečná centra ještě nestihla paměť vytvořit. Adjuvans zesiluje signály pro dendritické buňky, tedy vrozenou imunitu, a tím i následnou adaptivní odpověď. Hladina protilátek se po čase snižuje, proto se u řady vakcín přeočkovává po letech.',
+  kw:['IgM → IgG','afinitní maturace','paměťové lymfocyty','booster','adjuvans']},
+ {id:'detektiv',t:'3 · Imunologický detektiv',
+  sum:'Poruchy imunity vznikají na různých místech sítě. Chybění T lymfocytů (SCID) ohrozí i tvorbu protilátek, ztráta CD4+ T lymfocytů při HIV vede k oportunním infekcím, typicky pod 200 buněk na µl. Alergie typu I je odpověď IgE a žírných buněk na neškodný alergen a život ohrožující anafylaxe se léčí adrenalinem intramuskulárně. Autoimunita, například SLE, vzniká selháním tolerance a patologii způsobují imunokomplexy a komplement. Tuberkulinová reakce je příkladem zpožděné hypersenzitivity typu IV zprostředkované Th1 lymfocyty. Blokáda brzdy PD-1 posílí protinádorovou odpověď, ale může vyvolat autoimunitní nežádoucí účinky (irAE).',
+  kw:['SCID a TREC','HIV a CD4','IgE a anafylaxe','adrenalin i.m.','anti-dsDNA a komplement','hypersenzitivita typu IV','IGRA','PD-1 a irAE']},
+ {id:'myty',t:'4 · Fakt, nebo mýtus?',
+  sum:'Imunitní systém je regulovaná síť, ne sval, který by se dal neomezeně posilovat. Silnější neznamená lepší, protože přehnaná odpověď končí alergií nebo autoimunitou. Antibiotika působí na bakterie, nikoli na viry. Horečka je řízená obranná reakce (IL-1, IL-6 a TNF zvyšují v hypotalamu prostaglandin E2). Dítě se běžně setkává s tisíci antigenů a vakcíny představují jen zlomek (Offit a kol., Pediatrics 2002). Novorozenec dostává IgG přes placentu (receptor FcRn) a sekreční IgA mateřským mlékem. Počet leukocytů sám o sobě sílu imunity nevypovídá a šest až deset respiračních infekcí ročně je u předškolního dítěte běžných.',
+  kw:['tolerance','antibiotika vs. antivirotika','pyrogeny','FcRn','sIgA','leukocytóza']},
+ {id:'trendy',t:'5 · Trendy ve výzkumu',nq:true,
+  sum:'Moderní imunoterapie využívá známé mechanismy cíleně. CAR-T lymfocyty ničí B lymfocyty nesoucí CD19 a zkoumají se u refrakterních autoimunit, zejména SLE. Checkpoint inhibitory (anti-CTLA-4, anti-PD-1) uvolňují brzdy T lymfocytů a mRNA vakcíny, včetně individualizovaných neoantigenních, vyvolávají cílenou T-lymfocytární odpověď. Trained immunity popisuje epigenetickou paměť vrozených buněk a mikrobiom formuje diferenciaci Th17 a regulačních T lymfocytů. Řada údajů z roku 2026 pochází z oznámení výrobců a z konferenčních sdělení, nikoli z recenzovaných publikací. Českou stopou je práce Milana Haška o imunologické toleranci.',
+  kw:['CAR-T','CD19','checkpointy','mRNA vakcíny','neoantigeny','trained immunity','mikrobiom','tolerance (Hašek)']},
+ {id:'bonus',t:'+ Bonus: cytokiny, vývoj lymfocytů, hypersenzitivity, pokusy',
+  sum:'Cytokiny nasměrují typ odpovědi: IL-12 a IFN-γ k Th1, IL-4 k Th2 a IgE, IL-17 k neutrofilům, TGF-β a IL-10 k toleranci a útlumu. Lymfocyty procházejí kontrolou už při vývoji: B lymfocyty v kostní dřeni (V(D)J rekombinace, centrální tolerance) a T lymfocyty v brzlíku (pozitivní selekce v kůře, negativní selekce v dřeni s AIRE). Hypersenzitivity dělíme podle mechanismu: typ I je zprostředkován IgE, typ II protilátkami proti buňkám a receptorům, typ III imunokomplexy a typ IV T lymfocyty. Pokusy s knockouty (Rag1, Foxn1) a pacienti s defekty (CD40L, C5–C9) ukazují, který článek obrany je nezbytný, a experiment Zinkernagela a Dohertyho vedl k objevu MHC restrikce.',
+  kw:['Th1 / Th2 / Th17','V(D)J, RAG1/2','pozitivní a negativní selekce','AIRE','hypersenzitivity I–IV','CD40L','MAC (C5–C9)','MHC restrikce']}
+];
+function renderChapters(){
+ $('#chapters').innerHTML=CH.map(function(c){
+  var keys=Object.keys(S.seen).filter(function(k){return k.indexOf(c.id+'|')===0;});
+  var bad=keys.filter(function(k){return S.seen[k]===2;}).length;
+  var ml=mistList(c.id);
+  var cnt=c.nq?'':(keys.length?'<span class="cnt '+(bad?'bad':'good')+'">'+keys.length+' odp. · '+(bad?(bad+(bad===1?' chyba':(bad<5?' chyby':' chyb'))):'bez chyby ✔')+'</span>':'<span class="cnt">neprojito</span>');
+  return '<details class="card bon"><summary>'+c.t+cnt+'</summary><div class="in"><p>'+c.sum+'</p><div class="kw">'+c.kw.map(function(k){return '<span>'+k+'</span>';}).join('')+'</div>'+
+   (c.nq?'':'<h4>Moje chyby v této kapitole</h4>'+(ml.length?mistHtml(ml):(keys.length?'<p class="tiny">Žádné, výborně.</p>':'<p class="tiny">Tuto kapitolu jsi zatím neprošel(a).</p>')))+'</div></details>';
+ }).join('');
+ nb($('#chapters'));
+}
+function plainMist(){
+ var out=[];
+ CH.forEach(function(c){
+  var l=mistList(c.id);if(!l.length)return;
+  out.push(c.t);
+  l.forEach(function(m){
+   var d=document.createElement('div');
+   d.innerHTML=(m.sub?m.sub+'\n':'')+'Otázka: '+m.q+'\nTvoje odpověď: '+m.mine+'\nSprávně: '+(m.good+'').replace(/<\/li>/g,'; ')+(m.e?'\nVysvětlení: '+m.e:'');
+   out.push(d.textContent+'\n');
+  });
+ });
+ return out.length?out.join('\n'):'Žádné chyby k opakování.';
+}
+function result(){
+ var pct=S.attempted?S.score/S.attempted:0,em,t;
+ if(S.attempted<5){em='🌱';t='Rozjezd teprve začíná';}
+ else if(pct>=0.9){em='🏅';t='Nositel(ka) Nobelovy ceny za fyziologii a lékařství';}
+ else if(pct>=0.7){em='🧪';t='Plazmatická buňka: vyrábíš správné odpovědi ve velkém';}
+ else if(pct>=0.5){em='🛡️';t='Aktivovaný T lymfocyt: umíš se učit z chyb';}
+ else{em='🌱';t='Naivní lymfocyt: antigen tě teprve potká';}
+ var nbad=Object.keys(S.mist).length;
+ $('#b-em').textContent=em;$('#b-t').textContent=t;
+ $('#b-s').textContent=S.attempted?('Napoprvé správně: '+S.score+' z '+S.attempted+' úloh. Chyb k opakování: '+nbad+'.'):'Zatím jsi neodpověděl(a) na žádnou úlohu.';
+ renderChapters();
+ nb($('#p-zaver'));
+}
+$('#copy-m').addEventListener('click',function(){
+ var txt=plainMist(),st=$('#copy-s'),ta=$('#copy-t');
+ function manual(){ta.hidden=false;ta.value=txt;ta.focus();ta.select();st.textContent='Text si označ a zkopíruj ručně.';}
+ try{navigator.clipboard.writeText(txt).then(function(){st.textContent='Zkopírováno. Vlož si to do poznámek.';},manual);}catch(e){manual();}
+});
+(function(){
+ var rb=$('#reset'),rt=null;
+ rb.addEventListener('click',function(){
+  if(rb.getAttribute('data-arm')!=='1'){
+   rb.setAttribute('data-arm','1');rb.textContent='Opravdu smazat? Klikni znovu';
+   clearTimeout(rt);rt=setTimeout(function(){rb.removeAttribute('data-arm');rb.textContent='Smazat moje výsledky';},4000);return;
+  }
+  S.score=0;S.attempted=0;S.seen={};S.mist={};save();pill();
+  try{location.reload();}catch(e){result();}
+ });
+})();
+
+/* ---------- navigace ---------- */
+var tabs=$$('.tab'),panels=$$('.panel');
+function go(id,fromHash){
+ if(!document.getElementById('p-'+id))id='plan';
+ tabs.forEach(function(t){t.setAttribute('aria-selected',t.getAttribute('data-t')===id?'true':'false');});
+ panels.forEach(function(p){p.hidden=(p.id!=='p-'+id);});
+ if(id==='zaver')result();
+ if(!fromHash){try{history.replaceState(null,'','#'+id);}catch(e){}}
+ window.scrollTo(0,0);
+}
+window.go=go;
+$('#score').addEventListener('click',function(){go('zaver');});
+tabs.forEach(function(t){t.addEventListener('click',function(){go(t.getAttribute('data-t'));});});
+$$('[data-go]').forEach(function(b){b.addEventListener('click',function(){go(b.getAttribute('data-go'));});});
+window.addEventListener('hashchange',function(){go(location.hash.replace('#','')||'plan',true);});
+pill();
+nb(document.body);
+go(location.hash.replace('#','')||'plan',true);
+})();
+</script>
+</body>
+</html>
